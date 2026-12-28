@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BST Innovation Lab - Design & Specs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0B1946;
+      --blue: #185CFF;
+      --light-blue: #EBF1FF;
+      --white: #FFFFFF;
+      --dark-grey: #31394C;
+      --black: #080D1A;
+      --border: #E2E8F0;
+      --muted: #64748B;
+      --canvas-bg: #F3F4F6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--canvas-bg);
+      color: var(--black);
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    /* Top Control Bar */
+    .canvas-controls {
+      max-width: 1440px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--white);
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .canvas-controls h1 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--dark-grey);
+    }
+
+    .toggle-btn {
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toggle-btn:hover {
+      background: #1049D6;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .workspace.hide-specs {
+      grid-template-columns: 1fr;
+      max-width: 960px;
+    }
+
+    .workspace.hide-specs .specs-column {
+      display: none;
+    }
+
+    .frame-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* Main Webpage Frame */
+    .webpage-frame {
+      background: var(--blue);
+      padding: 12px;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(11, 25, 70, 0.08);
+    }
+
+    .hero-card {
+      background: var(--white);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--navy);
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      background: var(--blue);
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--dark-grey);
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .nav-links a:hover {
+      color: var(--blue);
+    }
+
+    /* Hero Section */
+    .hero-content {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      padding: 48px 40px;
+      gap: 32px;
+    }
+
+    .hero-title {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .hero-title span {
+      color: var(--blue);
+    }
+
+    .hero-subtitle {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      max-width: 380px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: var(--white);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--navy);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .hero-footnote {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    /* Isometric Cubes Graphic (CSS/SVG) */
+    .iso-graphic {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Main Content Container */
+    .main-body {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 48px 40px;
+      margin-bottom: 12px;
+    }
+
+    .section-heading {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 24px;
+      letter-spacing: -0.01em;
+    }
+
+    /* Section 1: What happens in the lab */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .bento-left {
+      background: var(--light-blue);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 240px;
+    }
+
+    .bento-right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .bento-card-light {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      flex: 1;
+    }
+
+    .bento-card-blue {
+      background: var(--blue);
+      color: var(--white);
+      border-radius: 12px;
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .bento-card-blue .card-desc {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Stats Banner */
+    .stats-banner {
+      background: var(--light-blue);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .stat-box {
+      background: var(--white);
+      padding: 16px 20px;
+      border-radius: 10px;
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Section 2: Featured builds */
+    .builds-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    .build-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--white);
+    }
+
+    .build-thumb {
+      background: var(--light-blue);
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .build-info {
+      padding: 16px;
+    }
+
+    .build-info h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .build-info p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Section 3: How to join */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .step-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      background: var(--blue);
+      color: var(--white);
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    /* CTA Banner */
+    .cta-banner {
+      background: var(--navy);
+      border-radius: 14px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      overflow: hidden;
+      margin-bottom: 48px;
+    }
+
+    .cta-left {
+      padding: 36px;
+      color: var(--white);
+    }
+
+    .cta-left h3 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .cta-left p {
+      font-size: 13px;
+      color: #CBD5E1;
+      margin-bottom: 20px;
+    }
+
+    .cta-right {
+      background: var(--light-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Section 4: Clubs at a glance */
+    .clubs-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 48px;
+      font-size: 13px;
+    }
+
+    .clubs-table th {
+      text-align: left;
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .clubs-table td {
+      padding: 14px 8px;
+      border-bottom: 1px solid #F1F5F9;
+      color: var(--dark-grey);
+    }
+
+    .clubs-table td:first-child {
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* Section 5: Common questions */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      background: var(--white);
+    }
+
+    .faq-question {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .faq-answer {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--black);
+      color: var(--white);
+      border-radius: 12px;
+      padding: 24px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      color: #94A3B8;
+    }
+
+    /* SIDEBAR: BST Innovation Lab - specs */
+    .specs-card {
+      background: var(--white);
+      border: 2px solid #FACC15;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 24px;
+    }
+
+    .specs-card h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 20px;
+    }
+
+    .spec-section {
+      margin-bottom: 22px;
+    }
+
+    .spec-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .swatch-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .swatch-color {
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .swatch-name {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--dark-grey);
+    }
+
+    .swatch-hex {
+      font-size: 9px;
+      color: var(--muted);
+    }
+
+    .spec-text {
+      font-size: 12px;
+      color: var(--dark-grey);
+      line-height: 1.6;
+    }
+
+    .spec-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .spec-badge {
+      width: 24px;
+      height: 24px;
+      background: #10B981;
+      color: var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .specs-card {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controls -->
+  <div class="canvas-controls">
+    <h1>BST Innovation Lab — Complete Single-Page Layout & Design System</h1>
+    <button class="toggle-btn" onclick="toggleSpecs()">Toggle Side Specs Panel</button>
+  </div>
+
+  <div class="workspace" id="workspace">
+    
+    <!-- LEFT COLUMN: MAIN WEBPAGE -->
+    <div>
+      <span class="frame-label">BST Innovation Lab - Desktop Frame (1440px Grid)</span>
+      <div class="webpage-frame">
+        
+        <!-- Hero Card -->
+        <div class="hero-card">
+          <nav class="navbar">
+            <div class="brand-logo">
+              <span class="brand-icon"></span>
+              <span>BST INNOVATION LAB</span>
+            </div>
+            <ul class="nav-links">
+              <li><a href="#lab">About</a></li>
+              <li><a href="#builds">Builds</a></li>
+              <li><a href="#join">Join</a></li>
+              <li><a href="#clubs">Clubs</a></li>
+              <li><a href="#faq">FAQ</a></li>
+            </ul>
+          </nav>
+
+          <div class="hero-content">
+            <div>
+              <h2 class="hero-title">WHERE IDEAS<br><span>BECOME</span><br>PRODUCTS<br>AT BST</h2>
+              <p class="hero-subtitle">A student-led innovation hub building open-source projects, hardware prototypes, and real-world software products.</p>
+              <div class="btn-group">
+                <a href="#builds" class="btn-primary">Explore Projects</a>
+                <a href="#join" class="btn-outline">Join the Lab</a>
+              </div>
+              <p class="hero-footnote">What's new at the lab? ↓</p>
+            </div>
+
+            <!-- SVG Isometric Cubes Illustration -->
+            <div class="iso-graphic">
+              <svg width="260" height="240" viewBox="0 0 260 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Back Light Cube -->
+                <polygon points="130,20 180,48 130,76 80,48" fill="#60A5FA"/>
+                <polygon points="80,48 130,76 130,132 80,104" fill="#2563EB"/>
+                <polygon points="180,48 130,76 130,132 180,104" fill="#1D4ED8"/>
+                <!-- Left Grey Cube -->
+                <polygon points="75,75 125,103 75,131 25,103" fill="#E2E8F0"/>
+                <polygon points="25,103 75,131 75,187 25,159" fill="#CBD5E1"/>
+                <polygon points="125,103 75,131 75,187 125,159" fill="#94A3B8"/>
+                <!-- Right White Cube -->
+                <polygon points="185,75 235,103 185,131 135,103" fill="#FFFFFF"/>
+                <polygon points="135,103 185,131 185,187 135,159" fill="#F1F5F9"/>
+                <polygon points="235,103 185,131 185,187 235,159" fill="#E2E8F0"/>
+                <!-- Center Vibrant Blue Cube -->
+                <polygon points="130,115 180,143 130,171 80,143" fill="#3B82F6"/>
+                <polygon points="80,143 130,171 130,227 80,199" fill="#185CFF"/>
+                <polygon points="180,143 130,171 130,227 180,199" fill="#0B1946"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Body Sections -->
+        <div class="main-body">
+          
+          <!-- Section 1: What happens in the lab -->
+          <section id="lab">
+            <h3 class="section-heading">What happens in the lab.</h3>
+            <div class="bento-grid">
+              <div class="bento-left">
+                <div style="text-align:center; padding: 16px 0;">
+                  <svg width="140" height="100" viewBox="0 0 260 200" fill="none">
+                    <polygon points="130,20 180,48 130,76 80,48" fill="#185CFF"/>
+                    <polygon points="80,48 130,76 130,132 80,104" fill="#0B1946"/>
+                    <polygon points="180,48 130,76 130,132 180,104" fill="#2563EB"/>
+                    <polygon points="185,75 235,103 185,131 135,103" fill="#FFFFFF"/>
+                    <polygon points="135,103 185,131 185,187 135,159" fill="#CBD5E1"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="card-title">BISTACK Hackathons</div>
+                  <p class="card-desc">48-hour collaborative build sprints where student teams ideate, prototype, and ship working MVPs.</p>
+                </div>
+              </div>
+
+              <div class="bento-right">
+                <div class="bento-card-light">
+                  <div class="card-title">Role of the lab</div>
+                  <p class="card-desc">Keep it collaborative, open-source, and focused on solving real campus and community problems.</p>
+                </div>
+                <div class="bento-card-blue">
+                  <div class="card-title">Open-source studio</div>
+                  <p class="card-desc">Dedicated mentorship, cloud credits, and hardware tooling for active student builders.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats Banner -->
+            <div class="stats-banner">
+              <svg width="120" height="80" viewBox="0 0 260 180" fill="none">
+                <polygon points="130,10 180,38 130,66 80,38" fill="#3B82F6"/>
+                <polygon points="80,38 130,66 130,122 80,94" fill="#185CFF"/>
+                <polygon points="180,38 130,66 130,122 180,94" fill="#0B1946"/>
+              </svg>
+              <div class="stats-row">
+                <div class="stat-box">
+                  <div class="stat-number">4</div>
+                  <div class="stat-label">Active student projects</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-number">4</div>
+                  <div class="stat-label">Cross-functional teams</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-number">1</div>
+                  <div class="stat-label">Shared innovation space</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 2: Featured builds -->
+          <section id="builds">
+            <h3 class="section-heading">Featured builds</h3>
+            <div class="builds-grid">
+              <div class="build-card">
+                <div class="build-thumb">
+                  <svg width="64" height="64" viewBox="0 0 100 100" fill="none">
+                    <polygon points="50,20 80,37 50,54 20,37" fill="#3B82F6"/>
+                    <polygon points="20,37 50,54 50,88 20,71" fill="#185CFF"/>
+                    <polygon points="80,37 50,54 50,88 80,71" fill="#0B1946"/>
+                  </svg>
+                </div>
+                <div class="build-info">
+                  <h4>Smart attendance tool</h4>
+                  <p>Automated classroom check-in system using BLE beacons and a lightweight web dashboard.</p>
+                </div>
+              </div>
+
+              <div class="build-card">
+                <div class="build-thumb">
+                  <svg width="64" height="64" viewBox="0 0 100 100" fill="none">
+                    <polygon points="50,20 80,37 50,54 20,37" fill="#60A5FA"/>
+                    <polygon points="20,37 50,54 50,88 20,71" fill="#2563EB"/>
+                    <polygon points="80,37 50,54 50,88 80,71" fill="#1E3A8A"/>
+                  </svg>
+                </div>
+                <div class="build-info">
+                  <h4>BISTACK study assistant</h4>
+                  <p>AI-powered syllabus parser and peer resource indexer built for engineering courses.</p>
+                </div>
+              </div>
+
+              <div class="build-card">
+                <div class="build-thumb">
+                  <svg width="64" height="64" viewBox="0 0 100 100" fill="none">
+                    <polygon points="50,20 80,37 50,54 20,37" fill="#93C5FD"/>
+                    <polygon points="20,37 50,54 50,88 20,71" fill="#185CFF"/>
+                    <polygon points="80,37 50,54 50,88 80,71" fill="#0B1946"/>
+                  </svg>
+                </div>
+                <div class="build-info">
+                  <h4>Open-source CLI tool</h4>
+                  <p>Developer command-line utility for scaffolding and deploying campus club microservices.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 3: How to join -->
+          <section id="join">
+            <h3 class="section-heading">How to join</h3>
+            <div class="steps-grid">
+              <div class="step-card">
+                <div class="step-badge">1</div>
+                <div class="card-title">Join a club</div>
+                <p class="card-desc">Explore our student interest groups across robotics, web development, and AI/ML.</p>
+              </div>
+              <div class="step-card">
+                <div class="step-badge">2</div>
+                <div class="card-title">Attend a session</div>
+                <p class="card-desc">Drop into weekly hands-on meetups, code reviews, and technical workshops.</p>
+              </div>
+              <div class="step-card">
+                <div class="step-badge">3</div>
+                <div class="card-title">Ship and demo</div>
+                <p class="card-desc">Build alongside a team and showcase your working product at Demo Day.</p>
+              </div>
+            </div>
+
+            <!-- Dark CTA Banner -->
+            <div class="cta-banner">
+              <div class="cta-left">
+                <h3>Bring your idea to the lab.</h3>
+                <p>Have a project concept? We provide mentorship, compute resources, and a community of builders to help you launch it.</p>
+                <div class="btn-group" style="margin-bottom:0;">
+                  <button class="btn-primary">Pitch an Idea</button>
+                  <button class="btn-outline" style="background:transparent; color:white; border-color:rgba(255,255,255,0.3);">View Guidelines</button>
+                </div>
+              </div>
+              <div class="cta-right">
+                <svg width="130" height="120" viewBox="0 0 260 240" fill="none">
+                  <polygon points="130,20 180,48 130,76 80,48" fill="#60A5FA"/>
+                  <polygon points="80,48 130,76 130,132 80,104" fill="#2563EB"/>
+                  <polygon points="180,48 130,76 130,132 180,104" fill="#1D4ED8"/>
+                  <polygon points="130,115 180,143 130,171 80,143" fill="#3B82F6"/>
+                  <polygon points="80,143 130,171 130,227 80,199" fill="#185CFF"/>
+                  <polygon points="180,143 130,171 130,227 180,199" fill="#0B1946"/>
+                </svg>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 4: Clubs at a glance -->
+          <section id="clubs">
+            <h3 class="section-heading">Clubs at a glance</h3>
+            <table class="clubs-table">
+              <thead>
+                <tr>
+                  <th>Club</th>
+                  <th>Focus</th>
+                  <th>Weekly meeting</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Robotics</td>
+                  <td>Hardware prototyping & autonomous systems</td>
+                  <td>Wednesdays, 5:00 PM</td>
+                </tr>
+                <tr>
+                  <td>Web Dev</td>
+                  <td>Full-stack applications & open-source tools</td>
+                  <td>Thursdays, 5:00 PM</td>
+                </tr>
+                <tr>
+                  <td>AI & ML</td>
+                  <td>Machine learning experiments & applied research</td>
+                  <td>Fridays, 4:00 PM</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <!-- Section 5: Common questions -->
+          <section id="faq">
+            <h3 class="section-heading">Common questions</h3>
+            <div class="faq-list">
+              <div class="faq-item">
+                <div class="faq-question">
+                  <span>Who can join the lab?</span>
+                  <span>⌄</span>
+                </div>
+                <div class="faq-answer">All currently enrolled BST students from any major or year are welcome to join and contribute.</div>
+              </div>
+              <div class="faq-item">
+                <div class="faq-question">
+                  <span>Do I need prior experience?</span>
+                  <span>⌄</span>
+                </div>
+                <div class="faq-answer">No prior experience is required—we pair beginners with experienced student mentors on every project.</div>
+              </div>
+              <div class="faq-item">
+                <div class="faq-question">
+                  <span>How are projects funded?</span>
+                  <span>⌄</span>
+                </div>
+                <div class="faq-answer">Approved lab proposals receive micro-grants for hardware components, APIs, and cloud hosting.</div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+          <div style="font-weight:700;">BST INNOVATION LAB</div>
+          <div class="footer-links">
+            <span>Home</span>
+            <span>Projects</span>
+            <span>Specs</span>
+            <span>Contact</span>
+          </div>
+          <div style="color:#64748B;">© 2026 BST Innovation Lab. All rights reserved.</div>
+        </footer>
+
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: SIDE SPECS PANEL -->
+    <aside class="specs-column">
+      <span class="frame-label">Design specs</span>
+      <div class="specs-card">
+        <h2>BST Innovation Lab - specs</h2>
+
+        <div class="spec-section">
+          <span class="spec-label">Colors</span>
+          <div class="swatches">
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#0B1946;"></div>
+              <span class="swatch-name">Navy</span>
+              <span class="swatch-hex">#0B1946</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#185CFF;"></div>
+              <span class="swatch-name">Blue</span>
+              <span class="swatch-hex">#185CFF</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#EBF1FF;"></div>
+              <span class="swatch-name">Light</span>
+              <span class="swatch-hex">#EBF1FF</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#FFFFFF;"></div>
+              <span class="swatch-name">White</span>
+              <span class="swatch-hex">#FFFFFF</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#31394C;"></div>
+              <span class="swatch-name">Dark Grey</span>
+              <span class="swatch-hex">#31394C</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background:#080D1A;"></div>
+              <span class="swatch-name">Black</span>
+              <span class="swatch-hex">#080D1A</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="spec-section">
+          <span class="spec-label">Type</span>
+          <p class="spec-text">
+            <strong>Inter</strong> — Sans Serif. Used for headers, body copy, and UI elements.<br>
+            Primary sizes: 42px, 24px, 18px, 14px, 12px.
+          </p>
+        </div>
+
+        <div class="spec-section">
+          <span class="spec-label">Layout</span>
+          <p class="spec-text">
+            Grid: 12-column desktop layout with 24px gutters, 40px margins.<br>
+            Consistent 8px spacing system for components.
+          </p>
+        </div>
+
+        <div class="spec-section">
+          <span class="spec-label">Documentation</span>
+          <p class="spec-text">
+            The design system includes interactive components, responsive breakpoints, and accessibility guidelines.
+          </p>
+        </div>
+
+        <div class="spec-footer">
+          <span class="spec-badge">B</span>
+          <span>BST Innovation Lab</span>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    function toggleSpecs() {
+      const workspace = document.getElementById('workspace');
+      workspace.classList.toggle('hide-specs');
+    }
+  </script>
+
+</body>
+</html>
